@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -57,6 +58,10 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun VisionApp() {
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("vision_game_stats", android.content.Context.MODE_PRIVATE) }
+    var bestScore by remember { mutableIntStateOf(prefs.getInt("best_score", 0)) }
+    var gamesPlayed by remember { mutableIntStateOf(prefs.getInt("games_played", 0)) }
     var screen by remember { mutableStateOf("home") }
     var mode by remember { mutableStateOf("فردي") }
     var category by remember { mutableStateOf(categories.first()) }
@@ -84,6 +89,21 @@ fun VisionApp() {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl) {
                 when(screen) {
+                    "stats" -> Column(Modifier.fillMaxSize().padding(22.dp), horizontalAlignment=Alignment.CenterHorizontally,
+                        verticalArrangement=Arrangement.Center) {
+                        Text("إحصائياتي", fontSize=28.sp, fontWeight=FontWeight.Bold)
+                        Spacer(Modifier.height(22.dp))
+                        Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface)) {
+                            Column(Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment=Alignment.CenterHorizontally) {
+                                Text("أفضل نتيجة", color=Color.LightGray)
+                                Text("$bestScore نقطة", fontSize=34.sp, color=MaterialTheme.colorScheme.primary, fontWeight=FontWeight.Black)
+                                Spacer(Modifier.height(18.dp))
+                                Text("الجولات المكتملة: $gamesPlayed", fontSize=19.sp)
+                            }
+                        }
+                        Spacer(Modifier.height(20.dp))
+                        BigButton("العودة للرئيسية") { screen="home" }
+                    }
                     "home" -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp),
                         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                         Text("VISION", fontSize = 42.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary)
@@ -92,6 +112,8 @@ fun VisionApp() {
                         Text("تحدّى معرفتك واكتشف عالماً من المعلومات", textAlign = TextAlign.Center)
                         Spacer(Modifier.height(28.dp))
                         BigButton("ابدأ اللعب") { screen = "mode" }
+                        Spacer(Modifier.height(10.dp))
+                        BigButton("إحصائياتي وأفضل نتيجة") { screen = "stats" }
                         Spacer(Modifier.height(12.dp))
                         Text("10 مجالات ثقافية • أسئلة متعددة الخيارات • نظام نقاط", color = Color.LightGray, textAlign = TextAlign.Center)
                     }
@@ -132,9 +154,13 @@ fun VisionApp() {
                                 Spacer(Modifier.height(16.dp))
                                 Text(if(mode=="فردي") "نتيجتك: $score1 نقطة" else "النتيجة: اللاعب الأول $score1  •  اللاعب الثاني $score2", textAlign=TextAlign.Center)
                                 Spacer(Modifier.height(20.dp))
+                                gamesPlayed += 1
+                                prefs.edit().putInt("games_played", gamesPlayed).apply()
                                 BigButton("إعادة اللعب في المجال نفسه") { current=0; score1=0; score2=0; player=1; selected=-1; answered=false; screen="quiz" }
                                 Spacer(Modifier.height(10.dp))
                                 BigButton("العودة إلى المجالات") { screen="categories" }
+                                Spacer(Modifier.height(8.dp))
+                                BigButton("الرئيسية") { screen="home" }
                             }
                         } else Column(Modifier.fillMaxSize().padding(18.dp)) {
                             Row(verticalAlignment=Alignment.CenterVertically) {
@@ -159,7 +185,11 @@ fun VisionApp() {
                                 }
                                 Card(Modifier.fillMaxWidth().padding(vertical=5.dp).clickable(enabled=!answered) {
                                     selected=i; answered=true
-                                    if(i==q.correct) { if(player==1) score1+=10 else score2+=10 }
+                                    if(i==q.correct) {
+                                        if(player==1) score1+=10 else score2+=10
+                                        val total = if(player==1) score1 else score2
+                                        if(total > bestScore) { bestScore=total; prefs.edit().putInt("best_score", total).apply() }
+                                    }
                                 }, colors=CardDefaults.cardColors(containerColor=bg)) {
                                     Text("${'أ'+i}. $choice", Modifier.fillMaxWidth().padding(16.dp), fontSize=17.sp)
                                 }
