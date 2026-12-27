@@ -132,7 +132,9 @@ fun VisionApp() {
                                 Spacer(Modifier.height(16.dp))
                                 Text(if(mode=="فردي") "نتيجتك: $score1 نقطة" else "النتيجة: اللاعب الأول $score1  •  اللاعب الثاني $score2", textAlign=TextAlign.Center)
                                 Spacer(Modifier.height(20.dp))
-                                BigButton("إعادة اللعب في المجال نفسه") { current=0; score1=0; score2=0; player=1; selected=-1; answered=false; screen="quiz" }\n                                Spacer(Modifier.height(10.dp))\n                                BigButton("العودة إلى المجالات") { screen="categories" }
+                                BigButton("إعادة اللعب في المجال نفسه") { current=0; score1=0; score2=0; player=1; selected=-1; answered=false; screen="quiz" }
+                                Spacer(Modifier.height(10.dp))
+                                BigButton("العودة إلى المجالات") { screen="categories" }
                             }
                         } else Column(Modifier.fillMaxSize().padding(18.dp)) {
                             Row(verticalAlignment=Alignment.CenterVertically) {
