@@ -154,8 +154,6 @@ fun VisionApp() {
                                 Spacer(Modifier.height(16.dp))
                                 Text(if(mode=="فردي") "نتيجتك: $score1 نقطة" else "النتيجة: اللاعب الأول $score1  •  اللاعب الثاني $score2", textAlign=TextAlign.Center)
                                 Spacer(Modifier.height(20.dp))
-                                gamesPlayed += 1
-                                prefs.edit().putInt("games_played", gamesPlayed).apply()
                                 BigButton("إعادة اللعب في المجال نفسه") { current=0; score1=0; score2=0; player=1; selected=-1; answered=false; screen="quiz" }
                                 Spacer(Modifier.height(10.dp))
                                 BigButton("العودة إلى المجالات") { screen="categories" }
@@ -201,6 +199,10 @@ fun VisionApp() {
                                     fontWeight=FontWeight.Bold)
                                 Spacer(Modifier.weight(1f))
                                 BigButton(if(current==questions.lastIndex) "إنهاء الجولة" else "السؤال التالي") {
+                                    if(current==questions.lastIndex) {
+                                        gamesPlayed += 1
+                                        prefs.edit().putInt("games_played", gamesPlayed).apply()
+                                    }
                                     current++
                                     if(mode=="تحدّي محلي") player=if(player==1) 2 else 1
                                     selected=-1; answered=false
