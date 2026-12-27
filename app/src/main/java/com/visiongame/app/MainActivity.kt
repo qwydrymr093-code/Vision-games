@@ -68,7 +68,12 @@ fun VisionApp() {
     var answered by remember { mutableStateOf(false) }
     var round by remember { mutableIntStateOf(0) }
 
-    val questions = remember(category) { bank.filter { it.category == category }.shuffled() }
+    val questions = remember(category) {
+        bank.filter { it.category == category }.shuffled().map { item ->
+            val options = item.choices.mapIndexed { index, choice -> choice to (index == item.correct) }.shuffled()
+            item.copy(choices = options.map { it.first }, correct = options.indexOfFirst { it.second })
+        }
+    }
     val q = questions.getOrNull(current)
 
     MaterialTheme(colorScheme = darkColorScheme(
@@ -125,9 +130,9 @@ fun VisionApp() {
                                 verticalArrangement=Arrangement.Center) {
                                 Text("انتهت أسئلة هذا المجال في النسخة التجريبية", fontSize=23.sp, fontWeight=FontWeight.Bold, textAlign=TextAlign.Center)
                                 Spacer(Modifier.height(16.dp))
-                                Text("النتيجة: اللاعب الأول $score1  •  اللاعب الثاني $score2", textAlign=TextAlign.Center)
+                                Text(if(mode=="فردي") "نتيجتك: $score1 نقطة" else "النتيجة: اللاعب الأول $score1  •  اللاعب الثاني $score2", textAlign=TextAlign.Center)
                                 Spacer(Modifier.height(20.dp))
-                                BigButton("العودة إلى المجالات") { screen="categories" }
+                                BigButton("إعادة اللعب في المجال نفسه") { current=0; score1=0; score2=0; player=1; selected=-1; answered=false; screen="quiz" }\n                                Spacer(Modifier.height(10.dp))\n                                BigButton("العودة إلى المجالات") { screen="categories" }
                             }
                         } else Column(Modifier.fillMaxSize().padding(18.dp)) {
                             Row(verticalAlignment=Alignment.CenterVertically) {
